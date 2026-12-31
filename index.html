@@ -299,7 +299,8 @@ function render(){
   if(S.tab!=='Today')document.documentElement.style.removeProperty('--acc');
   $('#view').innerHTML=!ready?'':({Today:vToday,Week:vWeek,Progress:vProgress,Settings:vSettings})[S.tab]();
 }
-const say=m=>{$('#msg').textContent=m};
+let msgTimer;
+const say=m=>{clearTimeout(msgTimer);$('#msg').textContent=m;if(m)msgTimer=setTimeout(()=>{$('#msg').textContent=''},5000)};
 function put(id,data){
   if(failed||!col){say('Your log is not loaded, so nothing was saved. Reload the page.');return Promise.resolve(false)}
   if(data)store[id]=data;else delete store[id];
@@ -338,14 +339,14 @@ document.addEventListener('click',async e=>{
   if(b.id==='del'){if(!S.del){S.del=true;render();return}
     if(await put(b.dataset.id,null)){S.del=false;S.draft={};S.day=null;say('Entry deleted.');render()}}
   if(b.id==='saveWalk'){const min=Number($('#walk').value);if(!(min>0&&min<=300)){say('Enter minutes from 1 to 300.');return}
-    if(await put('k_'+date,{type:'walk',date,min})){say('Walk saved.')}}
+    if(await put('k_'+date,{type:'walk',date,min})){say('Saved '+min+' minute walk for '+nice(date)+'. It counts toward that week\u2019s walking.')}}
   if(b.id==='saveBw'){const lb=Number($('#bw').value);if(!(lb>=90&&lb<=400)){say('Enter your weight in pounds.');return}
-    if(await put('b_'+date,{type:'weight',date,lb})){say('Weight saved.')}}
+    if(await put('b_'+date,{type:'weight',date,lb})){say('Saved '+lb+' lb for '+nice(date)+'. It shows on the Progress tab.')}}
   if(b.id==='saveCfg'){
     const days=[...document.querySelectorAll('[data-slot]')].map(s=>+s.value);
     if(new Set(days).size<4){say('Pick four different days.');return}
     if(days.some((d,i)=>i&&d<days[i-1])){say('Keep the days in order, A earliest to D latest.');return}
-    if(await put('settings',{start:$('#start').value||cfg().start,days,step:+$('#step').value})){say('Schedule saved.');render()}
+    if(await put('settings',{start:$('#start').value||cfg().start,days,step:+$('#step').value})){say('Schedule saved. Week and Progress now use it.');render()}
   }
 });
 let stop=null;
