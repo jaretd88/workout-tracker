@@ -73,7 +73,7 @@ button.chk[aria-pressed="true"] small{color:var(--on)}
 .line{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 0 12px 12px;align-items:center;position:relative}
 .line::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--c)}
 .pill{font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:99px;padding:1px 9px;white-space:nowrap;flex:none}
-.done{color:var(--good)}.skipped{color:var(--bad)}.upcoming{color:var(--mute)}
+.done{color:var(--good)}.partial{color:var(--d2)}.skipped{color:var(--bad)}.upcoming{color:var(--mute)}
 svg{width:100%;height:auto;display:block}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 td,th{text-align:left;padding:8px 4px;border-top:1px solid var(--line)}
@@ -136,14 +136,18 @@ let S={tab:'Today',date:null,day:null,draft:{},del:false};
 const cfg=()=>Object.assign({start:'2027-01-04',days:[0,1,3,5],step:5},store.settings||{});
 const all=t=>Object.values(store).filter(e=>e&&e.type===t).sort((a,b)=>a.date<b.date?-1:1);
 
+const count=w=>Object.values(w.sets).reduce((a,x)=>a+x.length,0);
+const planned=(day,date)=>P[day].ex.reduce((a,ex)=>a+target(day,ex,date).n,0);
 function week(m){
-  const c=cfg(),logs=all('workout').filter(w=>monday(w.date)===m);
-  return c.days.map((d,i)=>{const date=add(m,d);const hit=logs.find(w=>w.day===i&&Object.values(w.sets).reduce((a,x)=>a+x.length,0)>=P[i].ex.length);
-    return{i,date,hit,status:hit?'done':date<c.start?'before':date<today()?'skipped':'upcoming'}});
+  const c=cfg(),logs=all('workout').filter(w=>monday(w.date)===m),skips=all('skip').filter(e=>monday(e.date)===m);
+  return c.days.map((d,i)=>{const date=add(m,d);
+    const hit=logs.find(w=>w.day===i&&(w.finished||count(w)>=P[i].ex.length));
+    const status=hit?(count(hit)>=planned(i,hit.date)?'done':'partial'):date<c.start?'before':skips.some(e=>e.day===i)||date<today()?'skipped':'upcoming';
+    return{i,date,hit,status}});
 }
 function makeups(){
   const t=today(),m=monday(t),w=week(m),missed=w.filter(x=>x.status==='skipped');
-  const free=[];for(let d=t;d<=add(m,6);d=add(d,1))if(!w.some(x=>x.date===d&&x.status!=='skipped')&&!all('workout').some(e=>e.date===d))free.push(d);
+  const free=[];for(let d=t;d<=add(m,6);d=add(d,1))if(!w.some(x=>x.date===d&&x.status!=='skipped')&&!all('workout').some(e=>e.date===d)&&!store['s_'+d])free.push(d);
   return{plan:missed.slice(0,free.length).map((x,k)=>({i:x.i,date:free[k]})),dropped:missed.slice(free.length)};
 }
 function suggestedDay(){
@@ -175,8 +179,8 @@ function target(day,ex,date){
   if(start&&gap>=14){const f=gap>=28?.8:.9;w=Math.max(c.step,Math.round(w*f/c.step)*c.step);n=2;r=lo;why='Eased after '+gap+' days off'}
   return{w,r,n,lo,hi,why};
 }
-const walkTarget=date=>{const n=Math.floor(diff(monday(cfg().start),monday(date))/7)+1;return n<=2?{min:30,days:4}:n<=4?{min:45,days:5}:{min:60,days:5}};
-
+const walkTarget=date=>{const n=Math.floor(diff(monday(cfg().start),monday(date))/7)+1;return{min:n<=2?30:n<=4?45:60,days:5}};
+const weekend=d=>pd(d).getDay()%6===0;
 function vToday(){
   const now=today(),date=S.date||now,future=date>now,c=cfg();
   const logged=all('workout').find(w=>w.date===date);
@@ -210,28 +214,34 @@ function vToday(){
     list+='</div></div>';
   });
 
-  const note=clash?'This date already has Day '+L[logged.day]+' saved. Pick that day, or delete the entry.':future?'Coming up. You can log it on the day.':logged?'Tap a filled set to undo it.':date<c.start?'Your plan starts '+nice(c.start)+'. You can still log a session.':sch&&sch.i===day?'Tap a set when you finish it.':sch?'Scheduled for this date: Day '+L[sch.i]+'.':'Rest day. Log here if you are making one up.';
+  const skip=store['s_'+date],mine=logged&&!clash;
+  let act='';
+  if(!future&&!clash){
+    if(mine){if(got<total)act=logged.finished?'<p class="mute">Finished for now. Tap more sets any time to add them.</p>':'<p><button class="main" id="finish" data-date="'+date+'">Finish for now</button></p>'}
+    else if(skip&&skip.day===day)act='<p><button id="unskip" data-date="'+date+'">Undo skip</button></p>';
+    else if(!logged&&sch&&sch.i===day)act='<p><button id="skip" data-date="'+date+'" data-day="'+day+'">'+(date===now?'Skip today':'Skip this day')+'</button></p>';
+  }
+  const note=!logged&&skip&&skip.day===day?'You skipped this one. You can still log it if you change your mind.':clash?'This date already has Day '+L[logged.day]+' saved. Pick that day, or delete the entry.':future?'Coming up. You can log it on the day.':logged?'Tap a filled set to undo it.':date<c.start?'Your plan starts '+nice(c.start)+'. You can still log a session.':sch&&sch.i===day?'Tap a set when you finish it.':sch?'Scheduled for this date: Day '+L[sch.i]+'.':'Rest day. Log here if you are making one up.';
   let side=strip+'<div class="title"><h1>'+P[day].name+'</h1><p class="mute">'+(date===now?'Today, ':'')+nice(date)+'</p></div>';
   side+='<div class="days">'+P.map((p,i)=>'<button aria-label="Day '+L[i]+': '+p.name+'" aria-pressed="'+(i===day)+'" data-pick="'+i+'">Day '+L[i]+'</button>').join('')+'</div>';
   side+='<div class="card"><b>'+got+' of '+total+' sets done</b><div class="bar"><span style="width:'+(total?got/total*100:0)+'%"></span></div><div class="mute">'+note+(gap>=14?' It has been '+gap+' days, so weights are eased.':'')+' Stop each set with 1–3 good reps left.</div></div>';
+  side+=act;
   if(date!==now)side+='<p><button data-go="'+now+'">Back to today</button></p>';
 
   let tail=logged?'<p><button id="del" data-id="w_'+date+'">'+(S.del?'Tap again to delete':'Delete this workout')+'</button></p>':'';
   if(!future){
     const walk=store['k_'+date],bw=store['b_'+date],wt=walkTarget(date);
-    tail+='<div class="extra"><div class="card"><h2>Walk</h2><div class="mute">'+wt.min+' minutes, '+wt.days+' days a week</div><input id="walk" inputmode="numeric" aria-label="Minutes walked" placeholder="Minutes" value="'+esc(S.draft['walk'+date]??(walk?walk.min:''))+'" data-d="walk'+date+'"><button id="saveWalk" data-date="'+date+'">Save walk</button></div>';
+    tail+='<div class="extra"><div class="card"><h2>Walk</h2><div class="mute">'+(weekend(date)?'Weekend: walking is optional':wt.min+' minutes, Monday to Friday')+'</div><input id="walk" inputmode="numeric" aria-label="Minutes walked" placeholder="Minutes" value="'+esc(S.draft['walk'+date]??(walk?walk.min:''))+'" data-d="walk'+date+'"><button id="saveWalk" data-date="'+date+'">Save walk</button></div>';
     tail+='<div class="card"><h2>Body weight</h2><div class="mute">A few mornings a week</div><input id="bw" inputmode="decimal" aria-label="Body weight in pounds" placeholder="Pounds" value="'+esc(S.draft['bw'+date]??(bw?bw.lb:''))+'" data-d="bw'+date+'"><button id="saveBw" data-date="'+date+'">Save weight</button></div></div>';
   }
   return '<div class="side">'+side+'</div><div>'+list+tail+'</div>';
 }
 function walkPace(){
   const t=today(),m=monday(t),wt=walkTarget(t),goal=wt.min*wt.days;
-  const mine=all('walk').filter(e=>monday(e.date)===m),got=mine.reduce((a,e)=>a+e.min,0);
+  const got=all('walk').filter(e=>monday(e.date)===m).reduce((a,e)=>a+e.min,0);
   if(t<cfg().start)return{got,goal,text:'Walking targets start '+nice(cfg().start)+'.'};
-  const left=diff(t,add(m,6))+1-(store['k_'+t]?1:0),need=Math.max(0,goal-got);
-  let text='Target reached for this week.';
-  if(need){const d=Math.min(left,Math.max(1,wt.days-mine.length));const each=d?Math.ceil(need/d/5)*5:0;
-    text=!d||each>75?'This week’s full target is out of reach. Walk '+wt.min+' minutes on the days left and start fresh Monday.':'Walk '+each+' minutes on '+d+' more day'+(d>1?'s':'')+' to stay on pace.'}
+  let left=0;for(let d=t;d<=add(m,4);d=add(d,1))if(!store['k_'+d])left++;
+  const text=got>=goal?'Target reached for this week.':left?'Walk '+wt.min+' minutes on '+(left>1?'each of the '+left+' weekdays':'the 1 weekday')+' left.':weekend(t)?'Weekends are off. Fresh start Monday.':'Done for this week. Fresh start Monday.';
   return{got,goal,text};
 }
 function vWeek(){
@@ -259,7 +269,7 @@ function chart(pts){
 }
 function vProgress(){
   const t=today(),c=cfg();let done=0,sched=0;
-  for(let m=monday(c.start);m<=t;m=add(m,7))week(m).forEach(x=>{if(x.status==='done'){done++;sched++}else if(x.status==='skipped')sched++});
+  for(let m=monday(c.start);m<=t;m=add(m,7))week(m).forEach(x=>{if(x.status==='done'||x.status==='partial'){done++;sched++}else if(x.status==='skipped')sched++});
   let h='<div class="card"><h2>Workouts</h2><p>'+(sched?'<b>'+done+' of '+sched+'</b> scheduled sessions done ('+Math.round(done/sched*100)+'%). '+(done/sched>=.8?'On pace.':done/sched>=.5?'Slipping. Protect Days A, B and C first; D is the one to drop.':'Behind. Aim for just two sessions this week, then build back.'):'No scheduled sessions have passed yet.')+'</p></div>';
   const pts=all('weight');
   let note='Log your weight a few times a week to see your trend. The shaded band is 0.5–1 lb lost per week.';
@@ -289,7 +299,7 @@ function vLook(){
 }
 function vSettings(){
   const c=cfg();
-  return vLook()+'<div class="card"><h2>Schedule</h2><p><label>Plan start date<br><input type="date" id="start" value="'+c.start+'"></label></p>'+c.days.map((d,i)=>'<p><label>Day '+L[i]+': '+P[i].name+'<br><select data-slot="'+i+'">'+DN.map((n,k)=>'<option value="'+k+'"'+(k===d?' selected':'')+'>'+n+'</option>').join('')+'</select></label></p>').join('')+'<p><label>Smallest dumbbell jump<br><select id="step"><option value="5"'+(c.step===5?' selected':'')+'>5 lb</option><option value="2.5"'+(c.step===2.5?' selected':'')+'>2.5 lb</option></select></label></p><button class="main" id="saveCfg">Save schedule</button></div><div class="card"><h2>How skips work</h2><p>A workout counts as done once you check off about half its sets. Otherwise it shows as skipped after its day ends. You can still log it: pick the date on the Today tab, or do it later in the week and choose that day. A walk you did not log counts as 0 minutes.</p></div><p><button id="out">Sign out</button></p>';
+  return vLook()+'<div class="card"><h2>Schedule</h2><p><label>Plan start date<br><input type="date" id="start" value="'+c.start+'"></label></p>'+c.days.map((d,i)=>'<p><label>Day '+L[i]+': '+P[i].name+'<br><select data-slot="'+i+'">'+DN.map((n,k)=>'<option value="'+k+'"'+(k===d?' selected':'')+'>'+n+'</option>').join('')+'</select></label></p>').join('')+'<p><label>Smallest dumbbell jump<br><select id="step"><option value="5"'+(c.step===5?' selected':'')+'>5 lb</option><option value="2.5"'+(c.step===2.5?' selected':'')+'>2.5 lb</option></select></label></p><button class="main" id="saveCfg">Save schedule</button></div><div class="card"><h2>Finishing and skipping</h2><p><b>Finish for now</b> counts the day, even with sets left. It shows as partial, and you can add sets later.</p><p><b>Skip today</b> records that you passed. The Week tab offers a make-up if there is a free day.</p><p>Walks are Monday to Friday. Weekends are off.</p></div><p><button id="out">Sign out</button></p>';
 }
 function render(){
   const l=look();document.documentElement.dataset.palette=l.theme;document.documentElement.dataset.mode=l.mode;
@@ -334,8 +344,12 @@ document.addEventListener('click',async e=>{
     list.sort((a,b)=>a.i-b.i);
     if(list.length)sets[key]=list;else delete sets[key];
     S.day=day;say('');
-    const job=put('w_'+date,Object.keys(sets).length?{type:'workout',date,day,sets}:null);
+    const job=put('w_'+date,Object.keys(sets).length?{type:'workout',date,day,sets,finished:!!(cur&&cur.finished)}:null);
+    if(store['s_'+date])put('s_'+date,null);
     render();await job;return}
+  if(b.id==='finish'){if(await put('w_'+date,Object.assign({},store['w_'+date],{finished:true}))){say('Finished for now.');render()}return}
+  if(b.id==='skip'){if(await put('s_'+date,{type:'skip',date,day:+b.dataset.day})){say('Skipped. Check the Week tab for a make-up day.');render()}return}
+  if(b.id==='unskip'){if(await put('s_'+date,null)){say('Skip undone.');render()}return}
   if(b.id==='del'){if(!S.del){S.del=true;render();return}
     if(await put(b.dataset.id,null)){S.del=false;S.draft={};S.day=null;say('Entry deleted.');render()}}
   if(b.id==='saveWalk'){const min=Number($('#walk').value);if(!(min>0&&min<=300)){say('Enter minutes from 1 to 300.');return}
