@@ -45,7 +45,7 @@ nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .week button[aria-current="date"]{background:var(--card);border-color:var(--ink)}
 .title{border-left:8px solid var(--acc);padding-left:12px;margin-bottom:12px}
 .title p{margin:4px 0 0}
-.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-bottom:12px}
 .days button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}
 .bar span{display:block;height:100%;background:var(--acc)}
@@ -73,6 +73,7 @@ button.chk[aria-pressed="true"] small{color:var(--on)}
 .line{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 0 12px 12px;align-items:center;position:relative}
 .line::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--c)}
 .pill{font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:99px;padding:1px 9px;white-space:nowrap;flex:none}
+:root{--d4:var(--d0);--d5:var(--d1)}
 .done{color:var(--good)}.partial{color:var(--d2)}.skipped{color:var(--bad)}.upcoming{color:var(--mute)}
 svg{width:100%;height:auto;display:block}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -118,9 +119,12 @@ const P=[
 {name:'Chest and triceps',ex:[['flat','Flat dumbbell press',3,6,8,40],['inc','Incline press (or feet-up push-up: set 0 lb)',3,8,10,30],['fly','Chest fly',2,10,15,15],['ohe','Overhead triceps extension',3,10,12,25],['lte','Lying triceps extension',2,10,12,15]]},
 {name:'Back and biceps',ex:[['row','One-arm row, each side',3,8,12,35],['curl','Standing curl',3,6,8,30],['brow','Bent-over row',3,10,12,30],['ham','Hammer curl',3,8,10,25],['pull','Dumbbell pullover',2,10,12,25],['rear','Rear delt fly',2,12,15,10],['conc','Concentration curl',2,10,12,20]]},
 {name:'Shoulders and legs',ex:[['gob','Goblet squat',3,10,12,40],['ohp','Shoulder press',3,8,10,25],['rdl','Romanian deadlift',3,8,10,35],['bss','Bulgarian split squat, each leg',3,8,10,15],['lat','Lateral raise',3,12,15,10],['calf','Calf raise',2,12,20,35]]},
-{name:'Chest and biceps',ex:[['flat','Flat dumbbell press',3,10,12,35],['push','Push-ups',2,8,20,0],['curl','Standing curl',3,10,12,25],['conc','Concentration curl',2,10,12,20]]}];
-const HOW={'flat': 'https://www.muscleandstrength.com/exercises/dumbbell-bench-press.html', 'inc': 'https://www.nasm.org/resource-center/exercise-library/two-arm-incline-dumbbell-chest-press', 'fly': 'https://www.muscleandstrength.com/exercises/dumbbell-flys.html', 'ohe': 'https://www.muscleandstrength.com/exercises/two-arm-dumbbell-extension.html', 'lte': 'https://www.muscleandstrength.com/exercises/lying-dumbbell-extension.html', 'row': 'https://www.muscleandstrength.com/node/3663', 'curl': 'https://www.muscleandstrength.com/exercises/standing-dumbbell-curl.html', 'brow': 'https://www.muscleandstrength.com/exercises/bent-over-dumbbell-row.html', 'ham': 'https://www.muscleandstrength.com/exercises/standing-hammer-curl.html', 'pull': 'https://www.muscleandstrength.com/exercises/dumbbell-pullover.html', 'rear': 'https://barbend.com/reverse-flye/', 'conc': 'https://www.muscleandstrength.com/exercises/concentration-cur.html', 'gob': 'https://www.muscleandstrength.com/exercises/dumbbell-goblet-squat', 'ohp': 'https://sweat.com/exercises/shoulder-press', 'rdl': 'https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift', 'bss': 'https://www.muscleandstrength.com/exercises/one-leg-dumbbell-squat-aka-bulgarian-squat.html', 'lat': 'https://www.muscleandstrength.com/exercises/dumbbell-lateral-raise.html', 'calf': 'https://sweat.com/exercises/standing-dumbbell-calf-raise', 'push': 'https://www.muscleandstrength.com/exercises/push-up.html'};
-const L='ABCD',DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],MAX=52.2,START_WT=181,GOAL=170;
+{name:'Chest and biceps',ex:[['flat','Flat dumbbell press',3,10,12,35],['push','Push-ups',2,8,20,0],['curl','Standing curl',3,10,12,25],['conc','Concentration curl',2,10,12,20]]},
+{name:'Chest and triceps, lighter',ex:[['flat','Flat dumbbell press',3,10,12,35],['push','Push-ups',2,8,20,0],['fly','Chest fly',2,12,15,15],['ohe','Overhead triceps extension',3,12,15,20],['lte','Lying triceps extension',2,12,15,10]]},
+{name:'Back and biceps, lighter',ex:[['row','One-arm row, each side',3,10,12,30],['curl','Standing curl',3,10,12,25],['ham','Hammer curl',2,10,12,20],['rear','Rear delt fly',2,12,15,10],['pull','Dumbbell pullover',2,10,12,25],['conc','Concentration curl',2,10,12,20]]}];
+const ADD=[['gob2','Goblet squat, light',2,10,12,30],['rdl2','Romanian deadlift, light',2,10,12,25]];
+const HOW={'gob2':'https://www.muscleandstrength.com/exercises/dumbbell-goblet-squat','rdl2':'https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift','flat': 'https://www.muscleandstrength.com/exercises/dumbbell-bench-press.html', 'inc': 'https://www.nasm.org/resource-center/exercise-library/two-arm-incline-dumbbell-chest-press', 'fly': 'https://www.muscleandstrength.com/exercises/dumbbell-flys.html', 'ohe': 'https://www.muscleandstrength.com/exercises/two-arm-dumbbell-extension.html', 'lte': 'https://www.muscleandstrength.com/exercises/lying-dumbbell-extension.html', 'row': 'https://www.muscleandstrength.com/node/3663', 'curl': 'https://www.muscleandstrength.com/exercises/standing-dumbbell-curl.html', 'brow': 'https://www.muscleandstrength.com/exercises/bent-over-dumbbell-row.html', 'ham': 'https://www.muscleandstrength.com/exercises/standing-hammer-curl.html', 'pull': 'https://www.muscleandstrength.com/exercises/dumbbell-pullover.html', 'rear': 'https://barbend.com/reverse-flye/', 'conc': 'https://www.muscleandstrength.com/exercises/concentration-cur.html', 'gob': 'https://www.muscleandstrength.com/exercises/dumbbell-goblet-squat', 'ohp': 'https://sweat.com/exercises/shoulder-press', 'rdl': 'https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift', 'bss': 'https://www.muscleandstrength.com/exercises/one-leg-dumbbell-squat-aka-bulgarian-squat.html', 'lat': 'https://www.muscleandstrength.com/exercises/dumbbell-lateral-raise.html', 'calf': 'https://sweat.com/exercises/standing-dumbbell-calf-raise', 'push': 'https://www.muscleandstrength.com/exercises/push-up.html'};
+const L='ABCDE',DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],MAX=52.2,START_WT=181,GOAL=170;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -133,25 +137,41 @@ const today=()=>iso(new Date());
 
 let store={},col=null,ready=false,failed=false;
 let S={tab:'Today',date:null,day:null,draft:{},del:false};
-const cfg=()=>Object.assign({start:'2027-01-04',days:[0,1,3,5],step:5},store.settings||{});
+const cfg=()=>Object.assign({start:'2027-01-04',days:[0,1,3,5],step:5,switches:[]},store.settings||{});
+const switchFor=m=>cfg().switches.filter(x=>x.from<=m).pop();
+const planSize=m=>switchFor(m)?.plan||4;
+const planIds=m=>planSize(m)===5?[0,1,2,4,5]:[0,1,2,3];
+const letter=(id,m)=>{const k=planIds(m).indexOf(id);return k<0?'ABCDAB'[id]:L[k]};
+const fiveWeeks=date=>planSize(monday(date))===5?Math.floor(diff(monday(switchFor(monday(date)).from),monday(date))/7):-1;
+const exs=(day,date)=>day===0&&fiveWeeks(date)>=2?P[0].ex.concat(ADD):P[day].ex;
 const all=t=>Object.values(store).filter(e=>e&&e.type===t).sort((a,b)=>a.date<b.date?-1:1);
 
 const count=w=>Object.values(w.sets).reduce((a,x)=>a+x.length,0);
-const planned=(day,date)=>P[day].ex.reduce((a,ex)=>a+target(day,ex,date).n,0);
+const planned=(day,date)=>exs(day,date).reduce((a,ex)=>a+target(day,ex,date).n,0);
 function week(m){
   const c=cfg(),logs=all('workout').filter(w=>monday(w.date)===m),skips=all('skip').filter(e=>monday(e.date)===m);
-  return c.days.map((d,i)=>{const date=add(m,d);
-    const hit=logs.find(w=>w.day===i&&(w.finished||count(w)>=P[i].ex.length));
+  const ids=planIds(m),days=ids.length===5?[0,1,2,3,4]:c.days;
+  return ids.map((i,k)=>{const date=add(m,days[k]);
+    const hit=logs.find(w=>w.day===i&&(w.finished||count(w)>=exs(i,w.date).length));
     const status=hit?(count(hit)>=planned(i,hit.date)?'done':'partial'):date<c.start?'before':skips.some(e=>e.day===i)||date<today()?'skipped':'upcoming';
     return{i,date,hit,status}});
 }
 function makeups(){
   const t=today(),m=monday(t),w=week(m),missed=w.filter(x=>x.status==='skipped');
+  if(t<cfg().start)return{plan:[],dropped:[]};
+  if(planSize(m)===5){
+    // weekdays only, one a day: slide what is left and let the last repeats go first
+    const open=[];for(let d=t;d<=add(m,4);d=add(d,1))if(!store['s_'+d]&&!all('workout').some(e=>e.date===d))open.push(d);
+    let todo=w.filter(x=>!x.hit);const dropped=[];
+    for(const id of [5,4,1,0,2]){if(todo.length<=open.length)break;const k=todo.findIndex(x=>x.i===id);if(k>=0)dropped.push(...todo.splice(k,1))}
+    return{plan:todo.map((x,k)=>({i:x.i,date:open[k],moved:x.date!==open[k]})),dropped};
+  }
   const free=[];for(let d=t;d<=add(m,6);d=add(d,1))if(!w.some(x=>x.date===d&&x.status!=='skipped')&&!all('workout').some(e=>e.date===d)&&!store['s_'+d])free.push(d);
-  return{plan:missed.slice(0,free.length).map((x,k)=>({i:x.i,date:free[k]})),dropped:missed.slice(free.length)};
+  return{plan:missed.slice(0,free.length).map((x,k)=>({i:x.i,date:free[k],moved:true})),dropped:missed.slice(free.length)};
 }
 function suggestedDay(){
   const t=today(),w=week(monday(t));
+  const mine=makeups().plan.find(p=>p.date===t);if(mine)return mine.i;
   const now=w.find(x=>x.date===t&&!x.hit);if(now)return now.i;
   const mk=makeups().plan[0];if(mk)return mk.i;
   const next=w.find(x=>x.status==='upcoming');if(next)return next.i;
@@ -177,6 +197,7 @@ function target(day,ex,date){
   }
   let n=prior.length<2?2:sets;
   if(start&&gap>=14){const f=gap>=28?.8:.9;w=Math.max(c.step,Math.round(w*f/c.step)*c.step);n=2;r=lo;why='Eased after '+gap+' days off'}
+  if(day===2&&['gob','rdl','bss'].includes(key)&&[0,1].includes(fiveWeeks(date)))n=2;
   return{w,r,n,lo,hi,why};
 }
 const walkTarget=date=>{const n=Math.floor(diff(monday(cfg().start),monday(date))/7)+1;return{min:n<=2?30:n<=4?45:60,days:5}};
@@ -185,7 +206,9 @@ function vToday(){
   const now=today(),date=S.date||now,future=date>now,c=cfg();
   const logged=all('workout').find(w=>w.date===date);
   const sch=week(monday(date)).find(x=>x.date===date);
-  const day=S.day!=null?S.day:logged?logged.day:date===now?suggestedDay():sch?sch.i:0;
+  const skipped=store['s_'+date];
+  const due=(date===now?makeups().plan.find(p=>p.date===date)?.i:undefined)??sch?.i;
+  const day=S.day!=null?S.day:logged?logged.day:skipped?skipped.day:date===now?suggestedDay():sch?sch.i:0;
   const gap=gapBefore(date),clash=logged&&logged.day!==day;
   document.documentElement.style.setProperty('--acc','var(--d'+day+')');
 
@@ -199,7 +222,7 @@ function vToday(){
   strip+='<button aria-label="Next week" data-go="'+add(date,7)+'">›</button></div>';
 
   let total=0,got=0,list='';
-  P[day].ex.forEach(ex=>{
+  exs(day,date).forEach(ex=>{
     const key=ex[0],t=target(day,ex,date),done=(!clash&&logged&&logged.sets[key])||[];
     const id=date+'_'+day+'_'+key,last=done[done.length-1];
     const w=S.draft['w'+id]??(last?last.w:t.w),r=S.draft['r'+id]??(last?last.r:t.r);
@@ -219,11 +242,11 @@ function vToday(){
   if(!future&&!clash){
     if(mine){if(got<total)act=logged.finished?'<p class="mute">Finished for now. Tap more sets any time to add them.</p>':'<p><button class="main" id="finish" data-date="'+date+'">Finish for now</button></p>'}
     else if(skip&&skip.day===day)act='<p><button id="unskip" data-date="'+date+'">Undo skip</button></p>';
-    else if(!logged&&sch&&sch.i===day)act='<p><button id="skip" data-date="'+date+'" data-day="'+day+'">'+(date===now?'Skip today':'Skip this day')+'</button></p>';
+    else if(!logged&&due===day)act='<p><button id="skip" data-date="'+date+'" data-day="'+day+'">'+(date===now?'Skip today':'Skip this day')+'</button></p>';
   }
-  const note=!logged&&skip&&skip.day===day?'You skipped this one. You can still log it if you change your mind.':clash?'This date already has Day '+L[logged.day]+' saved. Pick that day, or delete the entry.':future?'Coming up. You can log it on the day.':logged?'Tap a filled set to undo it.':date<c.start?'Your plan starts '+nice(c.start)+'. You can still log a session.':sch&&sch.i===day?'Tap a set when you finish it.':sch?'Scheduled for this date: Day '+L[sch.i]+'.':'Rest day. Log here if you are making one up.';
+  const note=!logged&&skip&&skip.day===day?'You skipped this one. You can still log it if you change your mind.':clash?'This date already has Day '+letter(logged.day,m)+' saved. Pick that day, or delete the entry.':future?'Coming up. You can log it on the day.':logged?'Tap a filled set to undo it.':date<c.start?'Your plan starts '+nice(c.start)+'. You can still log a session.':due===day?'Tap a set when you finish it.':sch?'Scheduled for this date: Day '+letter(sch.i,m)+'.':'Rest day. Log here if you are making one up.';
   let side=strip+'<div class="title"><h1>'+P[day].name+'</h1><p class="mute">'+(date===now?'Today, ':'')+nice(date)+'</p></div>';
-  side+='<div class="days">'+P.map((p,i)=>'<button aria-label="Day '+L[i]+': '+p.name+'" aria-pressed="'+(i===day)+'" data-pick="'+i+'">Day '+L[i]+'</button>').join('')+'</div>';
+  side+='<div class="days">'+planIds(m).map(i=>'<button aria-label="Day '+letter(i,m)+': '+P[i].name+'" aria-pressed="'+(i===day)+'" data-pick="'+i+'">Day '+letter(i,m)+'</button>').join('')+'</div>';
   side+='<div class="card"><b>'+got+' of '+total+' sets done</b><div class="bar"><span style="width:'+(total?got/total*100:0)+'%"></span></div><div class="mute">'+note+(gap>=14?' It has been '+gap+' days, so weights are eased.':'')+' Stop each set with 1–3 good reps left.</div></div>';
   side+=act;
   if(date!==now)side+='<p><button data-go="'+now+'">Back to today</button></p>';
@@ -247,11 +270,12 @@ function walkPace(){
 function vWeek(){
   const t=today(),c=cfg(),m=monday(t<c.start?c.start:t),mk=makeups(),w=walkPace();
   let h='<div class="card"><h2>Week of '+nice(m)+'</h2>';
-  week(m).filter(x=>x.status!=='before').forEach(x=>{h+='<div class="line" style="--c:var(--d'+x.i+')"><div><b>Day '+L[x.i]+': '+P[x.i].name+'</b><div class="mute">'+nice(x.date)+(x.hit&&x.hit.date!==x.date?', done '+nice(x.hit.date):'')+'</div></div><span class="pill '+x.status+'">'+x.status+'</span></div>'});
+  week(m).filter(x=>x.status!=='before').forEach(x=>{h+='<div class="line" style="--c:var(--d'+x.i+')"><div><b>Day '+letter(x.i,m)+': '+P[x.i].name+'</b><div class="mute">'+nice(x.date)+(x.hit&&x.hit.date!==x.date?', done '+nice(x.hit.date):'')+'</div></div><span class="pill '+x.status+'">'+x.status+'</span></div>'});
   h+='</div><div class="card"><h2>Stay on pace</h2>';
-  if(mk.plan.length)h+=mk.plan.map(p=>'<p>Make up <b>Day '+L[p.i]+'</b> on '+(p.date===t?'today':nice(p.date))+'.</p>').join('');
-  if(mk.dropped.length)h+='<p>Let '+mk.dropped.map(x=>'Day '+L[x.i]).join(' and ')+' go. There is no free day left, and doubling up is not worth it.</p>';
-  if(!mk.plan.length&&!mk.dropped.length)h+='<p>Nothing to make up. Do the next scheduled session.</p>';
+  const now=monday(t),moved=mk.plan.filter(p=>p.moved);
+  if(moved.length)h+=moved.map(p=>'<p>Do <b>Day '+letter(p.i,now)+'</b> '+(p.date===t?'today':'on '+nice(p.date))+'.</p>').join('');
+  if(mk.dropped.length)h+='<p>Let '+mk.dropped.map(x=>'Day '+letter(x.i,now)).join(' and ')+' go. There is no free day left, and doubling up is not worth it.</p>';
+  if(!moved.length&&!mk.dropped.length)h+='<p>Nothing to make up. Do the next scheduled session.</p>';
   h+='<p><b>Walking:</b> '+w.got+' of '+w.goal+' minutes. '+w.text+'</p></div>';
   return h;
 }
@@ -267,10 +291,15 @@ function chart(pts){
   if(pts.length)s+='<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="'+pts.map(p=>x(diff(c.start,p.date))+','+y(p.lb)).join(' ')+'"/>'+pts.map(p=>'<circle cx="'+x(diff(c.start,p.date))+'" cy="'+y(p.lb)+'" r="3.5" fill="var(--acc)"/>').join('');
   return s+'<text x="40" y="190" font-size="13" fill="var(--mute)">Start</text><text x="590" y="190" text-anchor="end" font-size="13" fill="var(--mute)">Week '+Math.round(end/7)+'</text></svg>';
 }
+function ready5(){
+  const m=monday(today());if(planSize(m)===5||cfg().switches.some(x=>x.plan===5))return'';
+  let n=0;for(let k=1;k<=4;k++){const w=add(m,-7*k);if(w<monday(cfg().start))return'';n+=week(w).filter(x=>x.status==='done'||x.status==='partial').length}
+  return n>=14?'<div class="card"><h2>Ready for five days</h2><p>You did '+n+' of your last 16 sessions. If you have no lingering soreness or joint pain, you can switch in Settings.</p></div>':'';
+}
 function vProgress(){
   const t=today(),c=cfg();let done=0,sched=0;
   for(let m=monday(c.start);m<=t;m=add(m,7))week(m).forEach(x=>{if(x.status==='done'||x.status==='partial'){done++;sched++}else if(x.status==='skipped')sched++});
-  let h='<div class="card"><h2>Workouts</h2><p>'+(sched?'<b>'+done+' of '+sched+'</b> scheduled sessions done ('+Math.round(done/sched*100)+'%). '+(done/sched>=.8?'On pace.':done/sched>=.5?'Slipping. Protect Days A, B and C first; D is the one to drop.':'Behind. Aim for just two sessions this week, then build back.'):'No scheduled sessions have passed yet.')+'</p></div>';
+  let h=ready5()+'<div class="card"><h2>Workouts</h2><p>'+(sched?'<b>'+done+' of '+sched+'</b> scheduled sessions done ('+Math.round(done/sched*100)+'%). '+(done/sched>=.8?'On pace.':done/sched>=.5?'Slipping. Protect Days A, B and C first; D is the one to drop.':'Behind. Aim for just two sessions this week, then build back.'):'No scheduled sessions have passed yet.')+'</p></div>';
   const pts=all('weight');
   let note='Log your weight a few times a week to see your trend. The shaded band is 0.5–1 lb lost per week.';
   if(pts.length){
@@ -299,7 +328,9 @@ function vLook(){
 }
 function vSettings(){
   const c=cfg();
-  return vLook()+'<div class="card"><h2>Schedule</h2><p><label>Plan start date<br><input type="date" id="start" value="'+c.start+'"></label></p>'+c.days.map((d,i)=>'<p><label>Day '+L[i]+': '+P[i].name+'<br><select data-slot="'+i+'">'+DN.map((n,k)=>'<option value="'+k+'"'+(k===d?' selected':'')+'>'+n+'</option>').join('')+'</select></label></p>').join('')+'<p><label>Smallest dumbbell jump<br><select id="step"><option value="5"'+(c.step===5?' selected':'')+'>5 lb</option><option value="2.5"'+(c.step===2.5?' selected':'')+'>2.5 lb</option></select></label></p><button class="main" id="saveCfg">Save schedule</button></div><div class="card"><h2>Finishing and skipping</h2><p><b>Finish for now</b> counts the day, even with sets left. It shows as partial, and you can add sets later.</p><p><b>Skip today</b> records that you passed. The Week tab offers a make-up if there is a free day.</p><p>Walks are Monday to Friday. Weekends are off.</p></div><p><button id="out">Sign out</button></p>';
+  const pick=c.switches.length?c.switches[c.switches.length-1].plan:4,from=c.switches.length?c.switches[c.switches.length-1].from:'';
+  const planCard='<div class="card"><h2>Days per week</h2><div class="row modes">'+[4,5].map(n=>'<button style="flex:1" aria-pressed="'+(pick===n)+'" data-plan="'+n+'">'+n+' days</button>').join('')+'</div><p class="mute">'+(pick===5?'Monday to Friday, weekends off.':'Four days, on the days you choose below.')+(from>today()?' Starts '+nice(from)+'.':'')+' Switch to five after four weeks with at least 14 of 16 sessions done and no lingering soreness.</p></div>';
+  return vLook()+planCard+'<div class="card"><h2>'+(pick===5?'Four-day schedule':'Schedule')+'</h2><p><label>Plan start date<br><input type="date" id="start" value="'+c.start+'"></label></p>'+c.days.map((d,i)=>'<p><label>Day '+L[i]+': '+P[i].name+'<br><select data-slot="'+i+'">'+DN.map((n,k)=>'<option value="'+k+'"'+(k===d?' selected':'')+'>'+n+'</option>').join('')+'</select></label></p>').join('')+'<p><label>Smallest dumbbell jump<br><select id="step"><option value="5"'+(c.step===5?' selected':'')+'>5 lb</option><option value="2.5"'+(c.step===2.5?' selected':'')+'>2.5 lb</option></select></label></p><button class="main" id="saveCfg">Save schedule</button></div><div class="card"><h2>Finishing and skipping</h2><p><b>Finish for now</b> counts the day, even with sets left. It shows as partial, and you can add sets later.</p><p><b>Skip today</b> records that you passed. The Week tab offers a make-up if there is a free day.</p><p>Walks are Monday to Friday. Weekends are off.</p></div><p><button id="out">Sign out</button></p>';
 }
 function render(){
   const l=look();document.documentElement.dataset.palette=l.theme;document.documentElement.dataset.mode=l.mode;
@@ -330,6 +361,13 @@ document.addEventListener('click',async e=>{
   if(b.id==='out'){say('');await signOut(auth);return}
   if(b.dataset.themePick||b.dataset.modePick){
     const l=look();put('look',{type:'look',theme:b.dataset.themePick||l.theme,mode:b.dataset.modePick||l.mode});render();return}
+  if(b.dataset.plan){
+    const c=cfg(),t=today(),n=+b.dataset.plan;
+    // takes effect on a Monday so a week is never split between plans
+    let from=monday(t)===t?t:add(monday(t),7);if(from<monday(c.start))from=monday(c.start);
+    const switches=c.switches.filter(x=>x.from<from);
+    if((switches.length?switches[switches.length-1].plan:4)!==n)switches.push({from,plan:n});
+    if(await put('settings',{start:c.start,days:c.days,step:c.step,switches})){say(n+' days a week, from '+nice(from)+'.');render()}return}
   const date=b.dataset.date;
   if(b.dataset.adj){
     const f=b.dataset.adj,v=+b.dataset.v,by=+b.dataset.by;
@@ -360,7 +398,7 @@ document.addEventListener('click',async e=>{
     const days=[...document.querySelectorAll('[data-slot]')].map(s=>+s.value);
     if(new Set(days).size<4){say('Pick four different days.');return}
     if(days.some((d,i)=>i&&d<days[i-1])){say('Keep the days in order, A earliest to D latest.');return}
-    if(await put('settings',{start:$('#start').value||cfg().start,days,step:+$('#step').value})){say('Schedule saved. Week and Progress now use it.');render()}
+    if(await put('settings',{start:$('#start').value||cfg().start,days,step:+$('#step').value,switches:cfg().switches})){say('Schedule saved. Week and Progress now use it.');render()}
   }
 });
 let stop=null;
