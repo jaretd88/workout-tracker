@@ -1,4 +1,4 @@
-# Workout tracker
+# Workout routine
 
 A four-day dumbbell training log: sets, walks and body weight, with suggestions for the next weight and reps.
 
