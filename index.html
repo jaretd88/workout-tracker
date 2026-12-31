@@ -364,6 +364,20 @@ document.addEventListener('click',async e=>{
   }
 });
 let stop=null;
+// When you return to an open page, reload it if a newer version has been published.
+const KEEP='routine-keep';
+let kept=null;
+try{kept=JSON.parse(sessionStorage.getItem(KEEP));sessionStorage.removeItem(KEEP)}catch(e){}
+const page=()=>fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():null).catch(()=>null);
+const loaded=page();
+async function checkUpdate(){
+  if(document.visibilityState!=='visible')return;
+  const [was,now]=await Promise.all([loaded,page()]);
+  if(!was||!now||was===now)return;
+  try{sessionStorage.setItem(KEEP,JSON.stringify({tab:S.tab,date:S.date,day:S.day,draft:S.draft}))}catch(e){}
+  location.reload();
+}
+document.addEventListener('visibilitychange',checkUpdate);
 const status=m=>{$('#sync').textContent=m};
 const button=(id,label)=>{$('#auth').innerHTML='<button id="'+id+'">'+label+'</button>'};
 $('#auth').addEventListener('click',async e=>{
@@ -372,7 +386,9 @@ $('#auth').addEventListener('click',async e=>{
 });
 onAuthStateChanged(auth,user=>{
   if(stop){stop();stop=null}
-  store={};col=null;ready=false;failed=false;S={tab:'Today',date:null,day:null,draft:{},del:false};say('');render();
+  store={};col=null;ready=false;failed=false;S={tab:'Today',date:null,day:null,draft:{},del:false};
+  if(user&&kept){Object.assign(S,kept);kept=null}
+  say('');render();
   if(!user){status('Sign in to see your log.');button('in','Sign in with Google');return}
   $('#auth').innerHTML='';status('Loading your log…');
   col=collection(db,'users',user.uid,'log');
