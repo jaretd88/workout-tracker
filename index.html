@@ -7,45 +7,94 @@
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* tabbed phone-first log: today, week, progress, settings */
-:root{--bg:#eef1f4;--card:#fff;--ink:#17202b;--mute:#566273;--line:#d3dae3;--acc:#1f57c3;--on:#fff;--good:#197a4b;--bad:#b3392f;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161d;--card:#1a212b;--ink:#e8edf4;--mute:#9aa7b8;--line:#303a48;--acc:#7ea6f5;--on:#0d1420;--good:#62c795;--bad:#f08a80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#11161d;--card:#1a212b;--ink:#e8edf4;--mute:#9aa7b8;--line:#303a48;--acc:#7ea6f5;--on:#0d1420;--good:#62c795;--bad:#f08a80;color-scheme:dark}
+:root{color-scheme:light dark;--acc:var(--d1);--ink:light-dark(#1c2228,#eaeef0);--mute:light-dark(#5a6670,#9ca8b0);--good:light-dark(#1f7a4d,#62c795);--bad:light-dark(#b3392f,#f08a80);--on:light-dark(#fff,#101418)}
+:root[data-mode="light"]{color-scheme:light}
+:root[data-mode="dark"]{color-scheme:dark}
+:root{--bg:light-dark(#f1f3f2,#14181c);--card:light-dark(#ffffff,#1e242a);--line:light-dark(#dbe0e0,#323b43);--d0:light-dark(#c2362f,#f0827a);--d1:light-dark(#1d5fbf,#7faaf5);--d2:light-dark(#916400,#e2b340);--d3:light-dark(#1f7a4d,#62c795)}
+:root[data-palette="ocean"]{--bg:light-dark(#eef4f6,#0c171d);--card:light-dark(#ffffff,#14242c);--line:light-dark(#d3e1e6,#27404b);--d0:light-dark(#0b7285,#5cd0e0);--d1:light-dark(#1c5d99,#7cb8f2);--d2:light-dark(#3f51a3,#a3b1f5);--d3:light-dark(#0f766e,#5ed3c4)}
+:root[data-palette="sunset"]{--bg:light-dark(#f8f1ef,#1b1316);--card:light-dark(#ffffff,#271c20);--line:light-dark(#e8dad7,#433036);--d0:light-dark(#b8323f,#ff8c94);--d1:light-dark(#b04a0f,#ffa463);--d2:light-dark(#a8326e,#f58cc0);--d3:light-dark(#7b3fa0,#d3a0f0)}
+:root[data-palette="violet"]{--bg:light-dark(#f3f1f8,#15121e);--card:light-dark(#ffffff,#201c2d);--line:light-dark(#dfdaec,#383149);--d0:light-dark(#6d35b5,#bd97f5);--d1:light-dark(#4648b8,#a0a6fa);--d2:light-dark(#9b2f8c,#ec93dd);--d3:light-dark(#2f62ad,#8cbaf5)}
+:root[data-palette="graphite"]{--bg:light-dark(#f2f2f2,#121212);--card:light-dark(#ffffff,#1f1f1f);--line:light-dark(#dddddd,#383838);--d0:light-dark(#2b2f33,#e8eaec);--d1:light-dark(#44525e,#b9c6d1);--d2:light-dark(#595959,#cccccc);--d3:light-dark(#4f4a45,#c9c1b8)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
-main{max-width:620px;margin:0 auto;padding:16px}
-h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;line-height:1.1}
-h1{font-size:28px}h2{font-size:22px;margin-bottom:6px}h3{font-size:19px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
-button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;min-width:0}
+main{max-width:620px;margin:0 auto;padding:16px 16px 96px}
+h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0;line-height:1.05}
+h1{font-size:34px}h2{font-size:23px;margin-bottom:8px}h3{font-size:22px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 12px;min-width:0}
 button{cursor:pointer;font-weight:600}
-button[aria-selected="true"],button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--d1);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:2}
+nav button{border:0;background:none;color:var(--mute);padding:10px 0}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
 .mute{color:var(--mute);font-size:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
-.ex{border-top:1px solid var(--line);padding:12px 0}
+.row>button{flex:none}
+#msg{font-weight:600}
+#msg:not(:empty){position:fixed;left:16px;right:16px;bottom:80px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:3}
+
+.week{display:grid;grid-template-columns:32px repeat(7,1fr) 32px;gap:4px;margin-bottom:14px}
+.week button{padding:6px 0;text-align:center;background:none;border-color:transparent;font-weight:500;line-height:1.2}
+.week small{display:block;color:var(--mute);font-size:12px}
+.week i{display:block;width:8px;height:8px;border-radius:50%;margin:3px auto 0;border:2px solid transparent}
+.week button[aria-current="date"]{background:var(--card);border-color:var(--ink)}
+.title{border-left:8px solid var(--acc);padding-left:12px;margin-bottom:12px}
+.title p{margin:4px 0 0}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.days button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar span{display:block;height:100%;background:var(--acc)}
+
+.ex{background:var(--card);border-radius:16px;padding:16px;margin-bottom:10px}
+.ex.full{box-shadow:inset 0 0 0 2px var(--acc)}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.head a{white-space:nowrap;font-size:14px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:4px}
+.step button{width:42px;height:42px;font-size:22px;padding:0;border:0}
+.step span{text-align:center;line-height:1;font-size:12px;color:var(--mute)}
+.step b{display:block;font:700 26px/1 'Barlow Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sets{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+button.chk{width:68px;height:68px;border-radius:50%;padding:0;border:6px solid var(--line);font:700 24px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+button.chk small{display:block;font:500 11px/1.1 Barlow,sans-serif;color:var(--mute);margin-top:2px}
+button.chk[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on);box-shadow:inset 0 0 0 3px var(--card)}
+button.chk[aria-pressed="true"] small{color:var(--on)}
+
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.extra .card{display:flex;flex-direction:column;gap:8px}
+.extra .card>.mute{flex:1}
+.extra h2{margin:0}
+.extra input{width:100%}
+.line{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 0 12px 12px;align-items:center;position:relative}
+.line::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--c)}
 .pill{font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:99px;padding:1px 9px;white-space:nowrap;flex:none}
 .done{color:var(--good)}.skipped{color:var(--bad)}.upcoming{color:var(--mute)}
-.line{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 0;align-items:center}
-a{color:var(--acc);font-weight:600}
-.head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.head a{white-space:nowrap}
-.step{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;min-width:150px}.step button{width:44px;height:40px;font-size:20px}
-.sets{display:grid;gap:6px;margin-top:8px}
-button.chk{padding:12px;text-align:left;font-variant-numeric:tabular-nums}
-button.chk[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--on)}
-button:disabled{opacity:.5;cursor:default}
 svg{width:100%;height:auto;display:block}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-td,th{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
-#msg{min-height:20px;font-weight:600}
+td,th{text-align:left;padding:8px 4px;border-top:1px solid var(--line)}
+label select,label input{width:100%;margin-top:4px}
+@media (min-width:900px){
+  main{max-width:1040px;padding-bottom:32px;padding-top:80px}
+  #view.other{max-width:620px}
+  nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(4,130px);justify-content:center;gap:6px}
+  #view.today{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  .side{position:sticky;top:80px}
+  #msg:not(:empty){bottom:20px}
+}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.themes button{text-align:left}
+.themes button[aria-pressed="true"],.modes button[aria-pressed="true"]{border:2px solid var(--ink)}
+.themes span{display:flex;gap:4px;margin-top:6px}
+.themes i{width:18px;height:18px;border-radius:50%}
 </style>
 </head>
 <body>
 <main>
-<h1>Dumbbell training tracker</h1>
 <div class="mute" id="sync">Connecting…</div>
 <p id="auth"></p>
 <nav id="nav"></nav>
@@ -129,34 +178,51 @@ function target(day,ex,date){
 const walkTarget=date=>{const n=Math.floor(diff(monday(cfg().start),monday(date))/7)+1;return n<=2?{min:30,days:4}:n<=4?{min:45,days:5}:{min:60,days:5}};
 
 function vToday(){
-  const date=S.date||today();
+  const now=today(),date=S.date||now,future=date>now,c=cfg();
   const logged=all('workout').find(w=>w.date===date);
-  const day=S.day!=null?S.day:logged?logged.day:date===today()?suggestedDay():0;
-  const gap=gapBefore(date);
-  let h='<div class="card"><div class="row"><label>Date<br><input type="date" id="date" max="'+today()+'" value="'+date+'" style="width:100%"></label><label>Workout<br><select id="day" style="width:100%">'+P.map((p,i)=>'<option value="'+i+'"'+(i===day?' selected':'')+'>'+L[i]+': '+p.name+'</option>').join('')+'</select></label></div>';
   const sch=week(monday(date)).find(x=>x.date===date);
-  h+='<p class="mute">'+(logged?'Saved for '+nice(date)+'. Tap a checked set to undo it.':date<cfg().start?'Your plan starts '+nice(cfg().start)+'. You can still log a session today.':sch&&sch.i===day?'Scheduled for this day.':sch?'Scheduled: Day '+L[sch.i]+'.':'Rest day. Log here if you are making one up.')+(gap>=14?' It has been '+gap+' days, so weights are eased.':'')+' Stop each set with 1–3 good reps left.</p>';
-  h+='<p class="mute">Tap a set when you finish it. It saves right away. If the weight or reps are off, change them first with − and +.</p>';
-  const clash=logged&&logged.day!==day;
-  if(clash)h+='<p class="skipped">This date already has Day '+L[logged.day]+' saved. Pick another date, or delete that entry.</p>';
+  const day=S.day!=null?S.day:logged?logged.day:date===now?suggestedDay():sch?sch.i:0;
+  const gap=gapBefore(date),clash=logged&&logged.day!==day;
+  document.documentElement.style.setProperty('--acc','var(--d'+day+')');
+
+  const m=monday(date),wk=week(m);
+  let strip='<div class="week"><button aria-label="Previous week" data-go="'+add(date,-7)+'">‹</button>';
+  for(let k=0;k<7;k++){
+    const d=add(m,k),x=wk.find(y=>y.date===d),e=all('workout').find(w=>w.date===d);
+    const i=e?e.day:x&&x.status!=='before'?x.i:null,dot=i===null?'':'border-color:var(--d'+i+');'+(e?'background:var(--d'+i+')':'');
+    strip+='<button data-go="'+d+'" aria-label="'+nice(d)+(e?', logged':i!==null?', scheduled':'')+'"'+(d===date?' aria-current="date"':'')+'><small>'+DN[k]+'</small>'+pd(d).getDate()+'<i style="'+dot+'"></i></button>';
+  }
+  strip+='<button aria-label="Next week" data-go="'+add(date,7)+'">›</button></div>';
+
+  let total=0,got=0,list='';
   P[day].ex.forEach(ex=>{
     const key=ex[0],t=target(day,ex,date),done=(!clash&&logged&&logged.sets[key])||[];
     const id=date+'_'+day+'_'+key,last=done[done.length-1];
     const w=S.draft['w'+id]??(last?last.w:t.w),r=S.draft['r'+id]??(last?last.r:t.r);
     const n=Math.max(t.n,...done.map((x,k)=>(x.i??k)+1));
-    const stp=(f,v,label)=>'<div class="step"><button aria-label="Less '+label+'" data-adj="'+f+'" data-by="-1" data-id="'+id+'" data-v="'+v+'">−</button><b>'+v+' '+label+'</b><button aria-label="More '+label+'" data-adj="'+f+'" data-by="1" data-id="'+id+'" data-v="'+v+'">+</button></div>';
-    h+='<div class="ex"><div class="head"><h3>'+ex[1]+'</h3><a href="'+HOW[key]+'" target="_blank" rel="noopener">How to</a></div><div class="mute">Goal '+t.lo+'–'+t.hi+' reps. '+t.why+'.</div><div class="row">'+stp('w',w,'lb')+stp('r',r,'reps')+'</div><div class="sets">';
+    total+=n;got+=done.length;
+    const stp=(f,v,label)=>'<div class="step"><button aria-label="Less '+label+'" data-adj="'+f+'" data-by="-1" data-id="'+id+'" data-v="'+v+'">−</button><span><b>'+v+'</b>'+label+'</span><button aria-label="More '+label+'" data-adj="'+f+'" data-by="1" data-id="'+id+'" data-v="'+v+'">+</button></div>';
+    list+='<div class="ex'+(done.length>=n?' full':'')+'"><div class="head"><h3>'+ex[1]+'</h3><a href="'+HOW[key]+'" target="_blank" rel="noopener">How to</a></div><div class="mute">Goal '+t.lo+'–'+t.hi+' reps. '+t.why+'.</div><div class="steps">'+stp('w',w,'lb')+stp('r',r,'reps')+'</div><div class="sets">';
     for(let k=0;k<n;k++){
-      const x=done.find((y,j)=>(y.i??j)===k);
-      h+='<button class="chk" aria-pressed="'+!!x+'"'+(clash?' disabled':'')+' data-set="'+k+'" data-key="'+key+'" data-day="'+day+'" data-date="'+date+'" data-w="'+(x?x.w:w)+'" data-r="'+(x?x.r:r)+'">'+(x?'✓ ':'Set '+(k+1)+': ')+(x?x.w:w)+' lb × '+(x?x.r:r)+'</button>';
+      const x=done.find((y,j)=>(y.i??j)===k),xw=x?x.w:w,xr=x?x.r:r;
+      list+='<button class="chk" aria-label="Set '+(k+1)+', '+xw+' pounds, '+xr+' reps" aria-pressed="'+!!x+'"'+(clash||future?' disabled':'')+' data-set="'+k+'" data-key="'+key+'" data-day="'+day+'" data-date="'+date+'" data-w="'+xw+'" data-r="'+xr+'">'+xr+'<small>'+(x?'✓ ':'')+xw+' lb</small></button>';
     }
-    h+='</div></div>';
+    list+='</div></div>';
   });
-  h+=(logged?'<button id="del" data-id="w_'+date+'">'+(S.del?'Tap again to delete':'Delete this workout')+'</button>':'')+'</div>';
-  const wk=store['k_'+date],bw=store['b_'+date],wt=walkTarget(date);
-  h+='<div class="card"><h2>Walk</h2><div class="mute">Target: '+wt.min+' minutes, '+wt.days+' days a week.</div><div class="row"><input id="walk" inputmode="numeric" aria-label="Minutes walked" placeholder="Minutes" value="'+esc(S.draft['walk'+date]??(wk?wk.min:''))+'" data-d="walk'+date+'"><button id="saveWalk" data-date="'+date+'">Save walk</button></div></div>';
-  h+='<div class="card"><h2>Body weight</h2><div class="mute">A few mornings a week is enough. Missing days are fine.</div><div class="row"><input id="bw" inputmode="decimal" aria-label="Body weight in pounds" placeholder="Pounds" value="'+esc(S.draft['bw'+date]??(bw?bw.lb:''))+'" data-d="bw'+date+'"><button id="saveBw" data-date="'+date+'">Save weight</button></div></div>';
-  return h;
+
+  const note=clash?'This date already has Day '+L[logged.day]+' saved. Pick that day, or delete the entry.':future?'Coming up. You can log it on the day.':logged?'Tap a filled set to undo it.':date<c.start?'Your plan starts '+nice(c.start)+'. You can still log a session.':sch&&sch.i===day?'Tap a set when you finish it.':sch?'Scheduled for this date: Day '+L[sch.i]+'.':'Rest day. Log here if you are making one up.';
+  let side=strip+'<div class="title"><h1>'+P[day].name+'</h1><p class="mute">'+(date===now?'Today, ':'')+nice(date)+'</p></div>';
+  side+='<div class="days">'+P.map((p,i)=>'<button aria-label="Day '+L[i]+': '+p.name+'" aria-pressed="'+(i===day)+'" data-pick="'+i+'">Day '+L[i]+'</button>').join('')+'</div>';
+  side+='<div class="card"><b>'+got+' of '+total+' sets done</b><div class="bar"><span style="width:'+(total?got/total*100:0)+'%"></span></div><div class="mute">'+note+(gap>=14?' It has been '+gap+' days, so weights are eased.':'')+' Stop each set with 1–3 good reps left.</div></div>';
+  if(date!==now)side+='<p><button data-go="'+now+'">Back to today</button></p>';
+
+  let tail=logged?'<p><button id="del" data-id="w_'+date+'">'+(S.del?'Tap again to delete':'Delete this workout')+'</button></p>':'';
+  if(!future){
+    const walk=store['k_'+date],bw=store['b_'+date],wt=walkTarget(date);
+    tail+='<div class="extra"><div class="card"><h2>Walk</h2><div class="mute">'+wt.min+' minutes, '+wt.days+' days a week</div><input id="walk" inputmode="numeric" aria-label="Minutes walked" placeholder="Minutes" value="'+esc(S.draft['walk'+date]??(walk?walk.min:''))+'" data-d="walk'+date+'"><button id="saveWalk" data-date="'+date+'">Save walk</button></div>';
+    tail+='<div class="card"><h2>Body weight</h2><div class="mute">A few mornings a week</div><input id="bw" inputmode="decimal" aria-label="Body weight in pounds" placeholder="Pounds" value="'+esc(S.draft['bw'+date]??(bw?bw.lb:''))+'" data-d="bw'+date+'"><button id="saveBw" data-date="'+date+'">Save weight</button></div></div>';
+  }
+  return '<div class="side">'+side+'</div><div>'+list+tail+'</div>';
 }
 function walkPace(){
   const t=today(),m=monday(t),wt=walkTarget(t),goal=wt.min*wt.days;
@@ -171,7 +237,7 @@ function walkPace(){
 function vWeek(){
   const t=today(),c=cfg(),m=monday(t<c.start?c.start:t),mk=makeups(),w=walkPace();
   let h='<div class="card"><h2>Week of '+nice(m)+'</h2>';
-  week(m).filter(x=>x.status!=='before').forEach(x=>{h+='<div class="line"><div><b>Day '+L[x.i]+': '+P[x.i].name+'</b><div class="mute">'+nice(x.date)+(x.hit&&x.hit.date!==x.date?', done '+nice(x.hit.date):'')+'</div></div><span class="pill '+x.status+'">'+x.status+'</span></div>'});
+  week(m).filter(x=>x.status!=='before').forEach(x=>{h+='<div class="line" style="--c:var(--d'+x.i+')"><div><b>Day '+L[x.i]+': '+P[x.i].name+'</b><div class="mute">'+nice(x.date)+(x.hit&&x.hit.date!==x.date?', done '+nice(x.hit.date):'')+'</div></div><span class="pill '+x.status+'">'+x.status+'</span></div>'});
   h+='</div><div class="card"><h2>Stay on pace</h2>';
   if(mk.plan.length)h+=mk.plan.map(p=>'<p>Make up <b>Day '+L[p.i]+'</b> on '+(p.date===t?'today':nice(p.date))+'.</p>').join('');
   if(mk.dropped.length)h+='<p>Let '+mk.dropped.map(x=>'Day '+L[x.i]).join(' and ')+' go. There is no free day left, and doubling up is not worth it.</p>';
@@ -215,13 +281,22 @@ function vProgress(){
   h+='<div class="card"><h2>Strength</h2>'+(rows.length?'<table><tr><th>Lift (lb × reps)</th><th>First</th><th>Latest</th></tr>'+rows.join('')+'</table>':'<p class="mute">Your main lifts show here after you save a workout.</p>')+'</div>';
   return h;
 }
+const THEMES=[['plates', 'Plates', ['light-dark(#c2362f,#f0827a)', 'light-dark(#1d5fbf,#7faaf5)', 'light-dark(#916400,#e2b340)', 'light-dark(#1f7a4d,#62c795)']], ['ocean', 'Ocean', ['light-dark(#0b7285,#5cd0e0)', 'light-dark(#1c5d99,#7cb8f2)', 'light-dark(#3f51a3,#a3b1f5)', 'light-dark(#0f766e,#5ed3c4)']], ['sunset', 'Sunset', ['light-dark(#b8323f,#ff8c94)', 'light-dark(#b04a0f,#ffa463)', 'light-dark(#a8326e,#f58cc0)', 'light-dark(#7b3fa0,#d3a0f0)']], ['violet', 'Violet', ['light-dark(#6d35b5,#bd97f5)', 'light-dark(#4648b8,#a0a6fa)', 'light-dark(#9b2f8c,#ec93dd)', 'light-dark(#2f62ad,#8cbaf5)']], ['graphite', 'Graphite', ['light-dark(#2b2f33,#e8eaec)', 'light-dark(#44525e,#b9c6d1)', 'light-dark(#595959,#cccccc)', 'light-dark(#4f4a45,#c9c1b8)']]];
+const look=()=>Object.assign({theme:'plates',mode:'auto'},store.look||{});
+function vLook(){
+  const l=look();
+  return '<div class="card"><h2>Colors</h2><div class="themes">'+THEMES.map(([k,n,cs])=>'<button aria-pressed="'+(l.theme===k)+'" data-theme-pick="'+k+'">'+n+'<span>'+cs.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></button>').join('')+'</div><div class="row modes">'+[['auto','Match device'],['light','Light'],['dark','Dark']].map(([k,n])=>'<button style="flex:1" aria-pressed="'+(l.mode===k)+'" data-mode-pick="'+k+'">'+n+'</button>').join('')+'</div></div>';
+}
 function vSettings(){
   const c=cfg();
-  return '<div class="card"><h2>Schedule</h2><p><label>Plan start date<br><input type="date" id="start" value="'+c.start+'"></label></p>'+c.days.map((d,i)=>'<p><label>Day '+L[i]+': '+P[i].name+'<br><select data-slot="'+i+'">'+DN.map((n,k)=>'<option value="'+k+'"'+(k===d?' selected':'')+'>'+n+'</option>').join('')+'</select></label></p>').join('')+'<p><label>Smallest dumbbell jump<br><select id="step"><option value="5"'+(c.step===5?' selected':'')+'>5 lb</option><option value="2.5"'+(c.step===2.5?' selected':'')+'>2.5 lb</option></select></label></p><button class="main" id="saveCfg">Save schedule</button></div><div class="card"><h2>How skips work</h2><p>A workout counts as done once you check off about half its sets. Otherwise it shows as skipped after its day ends. You can still log it: pick the date on the Today tab, or do it later in the week and choose that day. A walk you did not log counts as 0 minutes.</p></div>';
+  return vLook()+'<div class="card"><h2>Schedule</h2><p><label>Plan start date<br><input type="date" id="start" value="'+c.start+'"></label></p>'+c.days.map((d,i)=>'<p><label>Day '+L[i]+': '+P[i].name+'<br><select data-slot="'+i+'">'+DN.map((n,k)=>'<option value="'+k+'"'+(k===d?' selected':'')+'>'+n+'</option>').join('')+'</select></label></p>').join('')+'<p><label>Smallest dumbbell jump<br><select id="step"><option value="5"'+(c.step===5?' selected':'')+'>5 lb</option><option value="2.5"'+(c.step===2.5?' selected':'')+'>2.5 lb</option></select></label></p><button class="main" id="saveCfg">Save schedule</button></div><div class="card"><h2>How skips work</h2><p>A workout counts as done once you check off about half its sets. Otherwise it shows as skipped after its day ends. You can still log it: pick the date on the Today tab, or do it later in the week and choose that day. A walk you did not log counts as 0 minutes.</p></div><p><button id="out">Sign out</button></p>';
 }
 function render(){
+  const l=look();document.documentElement.dataset.palette=l.theme;document.documentElement.dataset.mode=l.mode;
   $('#nav').innerHTML=['Today','Week','Progress','Settings'].map(n=>'<button role="tab" aria-selected="'+(S.tab===n)+'" data-tab="'+n+'">'+n+'</button>').join('');
   $('#nav').hidden=!ready;
+  $('#view').className=!ready?'':S.tab==='Today'?'today':'other';
+  if(S.tab!=='Today')document.documentElement.style.removeProperty('--acc');
   $('#view').innerHTML=!ready?'':({Today:vToday,Week:vWeek,Progress:vProgress,Settings:vSettings})[S.tab]();
 }
 const say=m=>{$('#msg').textContent=m};
@@ -234,12 +309,16 @@ function put(id,data){
 }
 document.addEventListener('input',e=>{const d=e.target.dataset.d;if(d)S.draft[d]=e.target.value});
 document.addEventListener('change',e=>{
-  if(e.target.id==='date'){S.date=e.target.value||null;S.day=null;S.del=false;render()}
-  if(e.target.id==='day'){S.day=+e.target.value;render()}
+  
 });
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab){S.tab=b.dataset.tab;S.del=false;say('');render();return}
+  if(b.dataset.go){S.date=b.dataset.go===today()?null:b.dataset.go;S.day=null;S.del=false;say('');render();return}
+  if(b.dataset.pick){S.day=+b.dataset.pick;say('');render();return}
+  if(b.id==='out'){say('');await signOut(auth);return}
+  if(b.dataset.themePick||b.dataset.modePick){
+    const l=look();put('look',{type:'look',theme:b.dataset.themePick||l.theme,mode:b.dataset.modePick||l.mode});render();return}
   const date=b.dataset.date;
   if(b.dataset.adj){
     const f=b.dataset.adj,v=+b.dataset.v,by=+b.dataset.by;
@@ -274,15 +353,15 @@ const status=m=>{$('#sync').textContent=m};
 const button=(id,label)=>{$('#auth').innerHTML='<button id="'+id+'">'+label+'</button>'};
 $('#auth').addEventListener('click',async e=>{
   if(e.target.id==='in'){say('');try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(err){say('Sign-in did not finish ('+(err.code||'unknown error')+').')}}
-  if(e.target.id==='out'){say('');await signOut(auth)}
+  
 });
 onAuthStateChanged(auth,user=>{
   if(stop){stop();stop=null}
   store={};col=null;ready=false;failed=false;S={tab:'Today',date:null,day:null,draft:{},del:false};say('');render();
   if(!user){status('Sign in to see your log.');button('in','Sign in with Google');return}
-  button('out','Sign out');status('Loading your log…');
+  $('#auth').innerHTML='';status('Loading your log…');
   col=collection(db,'users',user.uid,'log');
-  stop=onSnapshot(col,q=>{store={};q.docs.forEach(d=>store[d.id]=d.data());ready=true;status('Signed in. Your log syncs across devices.');render()},
+  stop=onSnapshot(col,q=>{store={};q.docs.forEach(d=>store[d.id]=d.data());ready=true;status('');render()},
     err=>{failed=true;ready=false;render();status(err.code==='permission-denied'?'This Google account is not allowed to open this log.':'Your log did not load. Reload the page.')});
 });
 </script>
